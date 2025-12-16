@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central Market Kurunegala - Fresh Fruits & Vegetables</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Credit Card Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/creditcard.js/0.0.1/creditcardjs.min.css">
+    <style>
+        :root {
+            --primary-color: #2d8c3c;
+            --secondary-color: #f5a623;
+            --accent-color: #e74c3c;
+            --dark-color: #1a472a;
+            --light-color: #f9f9f9;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .brand-gradient {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-color) 100%);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(rgba(26, 71, 42, 0.85), rgba(45, 140, 60, 0.8)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .seller-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .price-tag {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--secondary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* Animation for fruit icons */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        
+        .close-modal:hover {
+            color: var(--accent-color);
+        }
+        
+        /* Mobile menu toggle */
+        #mobile-menu {
+            transition: max-height 0.3s ease-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        #mobile-menu.open {
+            max-height: 300px;
+        }
+        
+        /* Cart styles */
+        .cart-item {
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        /* Payment form styles */
+        .payment-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Cart badge animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .cart-badge {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        /* Checkout steps */
+        .checkout-step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .checkout-step.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .checkout-step.completed {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .checkout-line {
+            height: 2px;
+            background-color: #e5e7eb;
+            flex-grow: 1;
+            margin: 0 10px;
+        }
+        
+        .checkout-line.active {
+            background-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 shadow-md">
+        <div class="brand-gradient text-white">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-store text-2xl text-yellow-300"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">Central Market Kurunegala</h1>
+                        <p class="text-sm text-gray-200">Since 1972</p>
+                    </div>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#home" class="nav-link text-white font-medium hover:text-yellow-300">Home</a>
+                    <a href="#sellers" class="nav-link text-white font-medium hover:text-yellow-300">Sellers</a>
+                    <a href="#products" class="nav-link text-white font-medium hover:text-yellow-300">Products</a>
+                    <a href="#about" class="nav-link text-white font-medium hover:text-yellow-300">About</a>
+                    <a href="#contact" class="nav-link text-white font-medium hover:text-yellow-300">Contact</a>
+                </nav>
+                
+                <div class="hidden md:flex items-center space-x-4">
+                    <!-- Cart Button with Badge -->
+                    <div class="relative">
+                        <button id="cart-btn" class="bg-yellow-400 text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-yellow-500 transition flex items-center">
+                            <i class="fas fa-shopping-cart mr-2"></i> 
+                            <span>Cart</span>
+                            <span id="cart-count" class="ml-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button id="menu-toggle" class="md:hidden text-white text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Navigation -->
+        <div id="mobile-menu" class="brand-gradient md:hidden">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-3">
+                <a href="#home" class="text-white font-medium hover:text-yellow-300 py-2 border-b border-gray-600">Home</a>
+                <a href="#sellers" class="text-white font-medium hover:text-yellow-300 py-2 border-b border-gray-600">Sellers</a>
+                <a href="#products" class="text-white font-medium hover:text-yellow-300 py-2 border-b border-gray-600">Products</a>
+                <a href="#about" class="text-white font-medium hover:text-yellow-300 py-2 border-b border-gray-600">About</a>
+                <a href="#contact" class="text-white font-medium hover:text-yellow-300 py-2">Contact</a>
+                <button id="mobile-cart-btn" class="bg-yellow-400 text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-yellow-500 transition mt-2 flex items-center justify-center">
+                    <i class="fas fa-shopping-cart mr-2"></i> Cart (<span id="mobile-cart-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-gradient text-white py-16 md:py-24">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4">Fresh Fruits & Vegetables From Our Local Market</h1>
+                    <p class="text-xl mb-8 text-gray-100">We're bringing the best quality fresh produce from Kurunegala Central Market directly to your doorstep since 1972.</p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <button class="bg-yellow-400 text-gray-800 px-6 py-3 rounded-lg font-bold text-lg hover:bg-yellow-500 transition flex items-center justify-center">
+                            <i class="fas fa-shopping-basket mr-2"></i> Shop Now
+                        </button>
+                        <button class="bg-transparent border-2 border-white text-white px-6 py-3 rounded-lg font-bold text-lg hover:bg-white hover:text-gray-800 transition flex items-center justify-center">
+                            <i class="fas fa-play-circle mr-2"></i> Watch Our Story
+                        </button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="relative">
+                        <div class="floating">
+                            <i class="fas fa-apple-alt text-8xl text-white opacity-80"></i>
+                        </div>
+                        <div class="floating" style="animation-delay: 0.5s; position: absolute; top: 50px; left: 100px;">
+                            <i class="fas fa-lemon text-6xl text-yellow-300 opacity-90"></i>
+                        </div>
+                        <div class="floating" style="animation-delay: 1s; position: absolute; top: 120px; left: -30px;">
+                            <i class="fas fa-carrot text-7xl text-orange-500 opacity-90"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sellers Section -->
+    <section id="sellers" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Our Trusted Sellers</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Choose from our verified local sellers who bring you the freshest produce from Kurunegala Central Market.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Seller A Card -->
+                <div class="seller-card bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mr-4">
+                            <i class="fas fa-apple-alt text-3xl text-green-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Seller A - Fresh Fruits</h3>
+                            <div class="flex items-center text-gray-600">
+                                <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                <span class="font-medium">4.8</span>
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-check-circle text-green-500 mr-1"></i>
+                                <span>Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-4">Specializing in tropical fruits with over 20 years of experience in the market.</p>
+                    <div class="mb-4">
+                        <h4 class="font-medium text-gray-700 mb-2">Popular Items:</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Mangoes</span>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Bananas</span>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Pineapples</span>
+                        </div>
+                    </div>
+                    <button onclick="openSellerModal('sellerA')" class="w-full bg-green-600 text-white py-2 rounded-lg font-medium hover:bg-green-700 transition flex items-center justify-center">
+                        <i class="fas fa-store mr-2"></i> View Products
+                    </button>
+                </div>
+                
+                <!-- Seller D Card -->
+                <div class="seller-card bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mr-4">
+                            <i class="fas fa-carrot text-3xl text-orange-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Seller D - Fresh Vegetables</h3>
+                            <div class="flex items-center text-gray-600">
+                                <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                <span class="font-medium">4.6</span>
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-check-circle text-green-500 mr-1"></i>
+                                <span>Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-4">Providing farm-fresh vegetables directly from local growers to your table.</p>
+                    <div class="mb-4">
+                        <h4 class="font-medium text-gray-700 mb-2">Popular Items:</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm">Beans</span>
+                            <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm">Carrots</span>
+                            <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm">Mushrooms</span>
+                        </div>
+                    </div>
+                    <button onclick="openSellerModal('sellerD')" class="w-full bg-orange-500 text-white py-2 rounded-lg font-medium hover:bg-orange-600 transition flex items-center justify-center">
+                        <i class="fas fa-store mr-2"></i> View Products
+                    </button>
+                </div>
+                
+                <!-- Seller E Card -->
+                <div class="seller-card bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mr-4">
+                            <i class="fas fa-leaf text-3xl text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Seller E - Premium Vegetables</h3>
+                            <div class="flex items-center text-gray-600">
+                                <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                <span class="font-medium">4.9</span>
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-check-circle text-green-500 mr-1"></i>
+                                <span>Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-4">Offering a wide variety of fresh vegetables with premium quality guarantee.</p>
+                    <div class="mb-4">
+                        <h4 class="font-medium text-gray-700 mb-2">Popular Items:</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Pumpkin</span>
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Leeks</span>
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Mushrooms</span>
+                        </div>
+                    </div>
+                    <button onclick="openSellerModal('sellerE')" class="w-full bg-blue-500 text-white py-2 rounded-lg font-medium hover:bg-blue-600 transition flex items-center justify-center">
+                        <i class="fas fa-store mr-2"></i> View Products
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Our Products</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Explore fresh fruits, vegetables, and spices from the heart of Kurunegala.</p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center mb-8">
+                <button class="category-btn active bg-green-600 text-white px-6 py-2 rounded-lg font-medium mx-2 my-1" data-category="all">All Products</button>
+                <button class="category-btn bg-white text-green-700 border border-green-600 px-6 py-2 rounded-lg font-medium mx-2 my-1" data-category="fruits">Fruits</button>
+                <button class="category-btn bg-white text-orange-700 border border-orange-600 px-6 py-2 rounded-lg font-medium mx-2 my-1" data-category="vegetables">Vegetables</button>
+                <button class="category-btn bg-white text-red-700 border border-red-600 px-6 py-2 rounded-lg font-medium mx-2 my-1" data-category="spices">Spices</button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="products-container">
+                <!-- Product items will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col lg:flex-row items-center">
+                <div class="lg:w-1/2 mb-10 lg:mb-0">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6">Our Market Legacy Since 1972</h2>
+                    <p class="text-gray-600 mb-6">For over 50 years, Kurunegala Central Market has been the heart of the community, providing fresh, high-quality produce to families and businesses across the region.</p>
+                    <p class="text-gray-600 mb-6">Our online platform now extends this tradition, allowing you to access the same fresh fruits and vegetables from our trusted sellers, with the convenience of online ordering and pickup.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="flex items-start">
+                            <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-award text-green-600 text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800 mb-1">Quality Guarantee</h4>
+                                <p class="text-gray-600">All products are hand-picked for freshness and quality.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-truck text-green-600 text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800 mb-1">Easy Pickup</h4>
+                                <p class="text-gray-600">Order online and pick up at the market or get delivery.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                        Learn More About Us
+                    </button>
+                </div>
+                
+                <div class="lg:w-1/2 lg:pl-12">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="rounded-lg overflow-hidden shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Old Kurunegala Central Market" class="w-full h-64 object-cover">
+                            <div class="p-4 bg-white">
+                                <h4 class="font-bold text-gray-800">Old Market (1972)</h4>
+                                <p class="text-gray-600 text-sm">Our humble beginnings</p>
+                            </div>
+                        </div>
+                        <div class="rounded-lg overflow-hidden shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" alt="New Kurunegala Central Market" class="w-full h-64 object-cover">
+                            <div class="p-4 bg-white">
+                                <h4 class="font-bold text-gray-800">Modern Market</h4>
+                                <p class="text-gray-600 text-sm">Today's vibrant marketplace</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Contact Us</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Have questions or ready to place an order? Get in touch with us!</p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row">
+                <div class="lg:w-1/2 mb-10 lg:mb-0 lg:pr-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Get in Touch</h3>
+                        <form id="contact-form">
+                            <div class="mb-4">
+                                <label class="block text-gray-700 mb-2" for="name">Full Name</label>
+                                <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="Your Name">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 mb-2" for="email">Email Address</label>
+                                <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="your@email.com">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 mb-2" for="message">Message</label>
+                                <textarea id="message" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="Your message..."></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2 lg:pl-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Contact Information</h3>
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                    <i class="fas fa-map-marker-alt text-green-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">Market Address</h4>
+                                    <p class="text-gray-600">Kurunegala Central Market, Kurunegala, Sri Lanka</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                    <i class="fas fa-phone-alt text-green-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">Phone Number</h4>
+                                    <p class="text-gray-600">+94 70 6500 468 (Market)</p>
+                                    <p class="text-gray-600">+94 70 1234 567 (Sellers)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                    <i class="fas fa-envelope text-green-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">Email Address</h4>
+                                    <p class="text-gray-600">info@kurunegalamarket.lk</p>
+                                    <p class="text-gray-600">orders@kurunegalamarket.lk</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Business Hours</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-700">Monday - Friday</span>
+                                <span class="font-medium">6:00 AM - 8:00 PM</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-700">Saturday</span>
+                                <span class="font-medium">6:00 AM - 6:00 PM</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-700">Sunday</span>
+                                <span class="font-medium">7:00 AM - 4:00 PM</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="brand-gradient text-white py-10">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-store text-3xl text-yellow-300 mr-3"></i>
+                        <h2 class="text-2xl font-bold">Central Market Kurunegala</h2>
+                    </div>
+                    <p class="text-gray-200">Fresh produce from our market to your table since 1972.</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="#" class="text-white text-2xl hover:text-yellow-300">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="#" class="text-white text-2xl hover:text-yellow-300">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="text-white text-2xl hover:text-yellow-300">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="text-white text-2xl hover:text-yellow-300">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-600 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2023 Central Market Kurunegala. All rights reserved. | Designed with <i class="fas fa-heart text-red-400"></i> for the community</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h2 class="text-2xl font-bold text-gray-800">Your Shopping Cart</h2>
+                <span class="close-cart-modal text-3xl cursor-pointer">&times;</span>
+            </div>
+            <div class="p-6">
+                <div id="cart-items" class="mb-6 max-h-96 overflow-y-auto">
+                    <!-- Cart items will be inserted here -->
+                    <div id="empty-cart-message" class="text-center py-8">
+                        <i class="fas fa-shopping-cart text-5xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500 text-lg">Your cart is empty</p>
+                        <p class="text-gray-400">Add some fresh products to your cart!</p>
+                    </div>
+                </div>
+                
+                <div class="border-t pt-4">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-gray-700">Subtotal:</span>
+                        <span id="cart-subtotal" class="font-bold">Rs. 0</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-gray-700">Delivery:</span>
+                        <span id="cart-delivery" class="font-bold">Rs. 200</span>
+                    </div>
+                    <div class="flex justify-between mb-4 text-lg">
+                        <span class="text-gray-800 font-bold">Total:</span>
+                        <span id="cart-total" class="font-bold text-green-600">Rs. 200</span>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button onclick="closeCartModal()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-medium hover:bg-gray-300 transition">
+                            Continue Shopping
+                        </button>
+                        <button onclick="proceedToCheckout()" id="checkout-btn" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Proceed to Checkout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h2 class="text-2xl font-bold text-gray-800">Checkout</h2>
+                <span class="close-checkout-modal text-3xl cursor-pointer">&times;</span>
+            </div>
+            <div class="p-6">
+                <!-- Checkout Steps -->
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center">
+                        <div class="checkout-step active">1</div>
+                        <div class="ml-2 text-sm font-medium">Cart</div>
+                    </div>
+                    <div class="checkout-line"></div>
+                    <div class="flex items-center">
+                        <div class="checkout-step">2</div>
+                        <div class="ml-2 text-sm text-gray-500">Delivery</div>
+                    </div>
+                    <div class="checkout-line"></div>
+                    <div class="flex items-center">
+                        <div class="checkout-step">3</div>
+                        <div class="ml-2 text-sm text-gray-500">Payment</div>
+                    </div>
+                </div>
+                
+                <!-- Delivery Information -->
+                <div id="delivery-step">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Delivery Information</h3>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2" for="delivery-name">Full Name</label>
+                        <input type="text" id="delivery-name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="Your Name">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2" for="delivery-address">Delivery Address</label>
+                        <textarea id="delivery-address" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="Your complete address"></textarea>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2" for="delivery-phone">Phone Number</label>
+                        <input type="tel" id="delivery-phone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="Your phone number">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2">Delivery Option</label>
+                        <div class="flex space-x-4">
+                            <label class="flex items-center">
+                                <input type="radio" name="delivery-option" value="pickup" class="mr-2" checked>
+                                <span>Market Pickup (Free)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="delivery-option" value="delivery" class="mr-2">
+                                <span>Home Delivery (Rs. 200)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button onclick="proceedToPayment()" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                        Continue to Payment
+                    </button>
+                </div>
+                
+                <!-- Payment Information -->
+                <div id="payment-step" style="display: none;">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Payment Information</h3>
+                    
+                    <!-- Payment Card Preview -->
+                    <div class="payment-card mb-6">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <div class="text-sm opacity-80">Card Number</div>
+                                <div id="card-preview-number" class="text-xl font-mono">•••• •••• •••• ••••</div>
+                            </div>
+                            <div class="text-3xl">
+                                <i class="fab fa-cc-visa"></i>
+                            </div>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <div class="text-sm opacity-80">Card Holder</div>
+                                <div id="card-preview-name" class="text-lg">YOUR NAME</div>
+                            </div>
+                            <div>
+                                <div class="text-sm opacity-80">Expires</div>
+                                <div id="card-preview-expiry" class="text-lg">MM/YY</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Form -->
+                    <form id="payment-form">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="card-name">Name on Card</label>
+                            <input type="text" id="card-name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="Full name as on card" oninput="updateCardPreview()">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="card-number">Card Number</label>
+                            <input type="text" id="card-number" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCardNumber()">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-gray-700 mb-2" for="card-expiry">Expiry Date</label>
+                                <input type="text" id="card-expiry" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="MM/YY" maxlength="5" oninput="formatExpiryDate()">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2" for="card-cvc">CVC</label>
+                                <input type="text" id="card-cvc" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                        
+                        <!-- Order Summary -->
+                        <div class="border rounded-lg p-4 mb-6">
+                            <h4 class="font-bold text-gray-800 mb-2">Order Summary</h4>
+                            <div id="checkout-summary" class="text-sm text-gray-600 mb-2">
+                                <!-- Order items will be inserted here -->
+                            </div>
+                            <div class="flex justify-between text-gray-800 font-bold pt-2 border-t">
+                                <span>Total:</span>
+                                <span id="checkout-total">Rs. 0</span>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition flex items-center justify-center">
+                            <i class="fas fa-lock mr-2"></i> Pay Now
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Order Confirmation -->
+                <div id="confirmation-step" style="display: none;">
+                    <div class="text-center py-8">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-check text-4xl text-green-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Order Confirmed!</h3>
+                        <p class="text-gray-600 mb-6">Thank you for your order. Your payment has been processed successfully.</p>
+                        <div class="bg-gray-50 rounded-lg p-4 mb-6 text-left">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-700">Order ID:</span>
+                                <span class="font-bold" id="order-id">#ORD-789456</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-700">Estimated Delivery:</span>
+                                <span class="font-bold">Tomorrow, 10 AM - 2 PM</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-700">Payment Method:</span>
+                                <span class="font-bold">Credit Card</span>
+                            </div>
+                        </div>
+                        <button onclick="closeCheckoutModal()" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seller Modals -->
+    <div id="sellerModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h2 class="text-2xl font-bold text-gray-800" id="modal-title">Seller Details</h2>
+                <span class="close-modal text-3xl cursor-pointer">&times;</span>
+            </div>
+            <div class="p-6" id="modal-body">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Shopping Cart System
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let currentStep = 1;
+        
+        // Product data
+        const products = [
+            { id: 1, name: "Mangoes", category: "fruits", price: 100, unit: "each", seller: "Seller A", popular: true, image: "🥭" },
+            { id: 2, name: "Bananas", category: "fruits", price: 150, unit: "per 1kg", seller: "Seller A", popular: true, image: "🍌" },
+            { id: 3, name: "Apples", category: "fruits", price: 200, unit: "each", seller: "Seller A", popular: false, image: "🍎" },
+            { id: 4, name: "Oranges", category: "fruits", price: 200, unit: "each", seller: "Seller A", popular: false, image: "🍊" },
+            { id: 5, name: "Pineapples (Large)", category: "fruits", price: 300, unit: "per 1kg", seller: "Seller A", popular: true, image: "🍍" },
+            { id: 6, name: "Pineapples (Small)", category: "fruits", price: 200, unit: "per 1kg", seller: "Seller A", popular: false, image: "🍍" },
+            { id: 7, name: "Beans", category: "vegetables", price: 100, unit: "each", seller: "Seller D", popular: true, image: "🫘" },
+            { id: 8, name: "Pumpkin", category: "vegetables", price: 150, unit: "per 1kg", seller: "Seller D", popular: true, image: "🎃" },
+            { id: 9, name: "Carrot", category: "vegetables", price: 200, unit: "each", seller: "Seller D", popular: false, image: "🥕" },
+            { id: 10, name: "Leeks", category: "vegetables", price: 200, unit: "each", seller: "Seller D", popular: false, image: "🧅" },
+            { id: 11, name: "Mushrooms (Large)", category: "vegetables", price: 300, unit: "per 1kg", seller: "Seller D", popular: true, image: "🍄" },
+            { id: 12, name: "Mushrooms (Small)", category: "vegetables", price: 200, unit: "per 1kg", seller: "Seller D", popular: false, image: "🍄" },
+            { id: 13, name: "Cinnamon", category: "spices", price: 500, unit: "per 100g", seller: "Seller F", popular: true, image: "🌿" },
+            { id: 14, name: "Cardamom", category: "spices", price: 800, unit: "per 100g", seller: "Seller F", popular: false, image: "🌿" },
+            { id: 15, name: "Cloves", category: "spices", price: 400, unit: "per 100g", seller: "Seller F", popular: true, image: "🌿" },
+            { id: 16, name: "Pepper", category: "spices", price: 600, unit: "per 100g", seller: "Seller F", popular: true, image: "🌶️" }
+        ];
+        
+        // Seller data
+        const sellers = {
+            sellerA: {
+                title: "Seller A - Fresh Fruits",
+                description: "Specializing in tropical fruits with over 20 years of experience in the market. We source our fruits directly from local farmers to ensure the freshest quality.",
+                contact: {
+                    phone: "0701234567",
+                    email: "sellera@gmail.com"
+                },
+                products: [
+                    { id: 1, name: "Mangoes", price: 100, unit: "each" },
+                    { id: 2, name: "Bananas", price: 150, unit: "per 1 Kilogram" },
+                    { id: 3, name: "Apples", price: 200, unit: "each" },
+                    { id: 4, name: "Oranges", price: 200, unit: "each" },
+                    { id: 5, name: "Pineapples (Large)", price: 300, unit: "per one Kilogram" },
+                    { id: 6, name: "Pineapples (Small)", price: 200, unit: "per one Kilogram" }
+                ]
+            },
+            sellerD: {
+                title: "Seller D - Fresh Vegetables",
+                description: "Providing farm-fresh vegetables directly from local growers to your table. We take pride in offering pesticide-free vegetables grown in the Kurunegala region.",
+                contact: {
+                    phone: "0701234567",
+                    email: "sellerd@gmail.com"
+                },
+                products: [
+                    { id: 7, name: "Beans", price: 100, unit: "each" },
+                    { id: 8, name: "Pumpkin", price: 150, unit: "per 1 Kilogram" },
+                    { id: 9, name: "Carrot", price: 200, unit: "each" },
+                    { id: 10, name: "Leeks", price: 200, unit: "each" },
+                    { id: 11, name: "Mushrooms (Large)", price: 300, unit: "per one Kilogram" },
+                    { id: 12, name: "Mushrooms (Small)", price: 200, unit: "per one Kilogram" }
+                ]
+            },
+            sellerE: {
+                title: "Seller E - Premium Vegetables",
+                description: "Offering a wide variety of fresh vegetables with premium quality guarantee. We provide both retail and wholesale options for our customers.",
+                contact: {
+                    phone: "0701234567",
+                    email: "sellere@gmail.com"
+                },
+                products: [
+                    { id: 7, name: "Beans", price: 100, unit: "Per Kilogram" },
+                    { id: 8, name: "Pumpkin", price: 150, unit: "Per Kilogram" },
+                    { id: 9, name: "Carrot", price: 200, unit: "Per Kilogram" },
+                    { id: 10, name: "Leeks", price: 200, unit: "Per Kilogram" },
+                    { id: 11, name: "Mushrooms (Large)", price: 300, unit: "Each" },
+                    { id: 12, name: "Mushrooms (Small)", price: 200, unit: "Each" }
+                ]
+            }
+        };
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile menu toggle
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuToggle.addEventListener('click', function() {
+                mobileMenu.classList.toggle('open');
+            });
+            
+            // Close mobile menu when clicking a link
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.remove('open');
+                });
+            });
+            
+            // Cart button events
+            document.getElementById('cart-btn').addEventListener('click', openCartModal);
+            document.getElementById('mobile-cart-btn').addEventListener('click', openCartModal);
+            
+            // Modal close buttons
+            document.querySelector('.close-cart-modal').addEventListener('click', closeCartModal);
+            document.querySelector('.close-checkout-modal').addEventListener('click', closeCheckoutModal);
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                document.getElementById('sellerModal').style.display = 'none';
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === document.getElementById('cartModal')) {
+                    closeCartModal();
+                }
+                if (event.target === document.getElementById('checkoutModal')) {
+                    closeCheckoutModal();
+                }
+                if (event.target === document.getElementById('sellerModal')) {
+                    document.getElementById('sellerModal').style.display = 'none';
+                }
+            });
+            
+            // Render products
+            renderProducts();
+            updateCartCount();
+            
+            // Setup category filtering
+            setupCategoryFiltering();
+            
+            // Setup payment form submission
+            document.getElementById('payment-form').addEventListener('submit', processPayment);
+            
+            // Setup contact form submission
+            document.getElementById('contact-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const message = document.getElementById('message').value;
+                
+                alert(`Thank you, ${name}! Your message has been sent. We'll contact you at ${email} soon.`);
+                
+                this.reset();
+            });
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if(targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+        
+        // Render products
+        function renderProducts(category = 'all') {
+            const productsContainer = document.getElementById('products-container');
+            const filteredProducts = category === 'all' 
+                ? products 
+                : products.filter(product => product.category === category);
+            
+            productsContainer.innerHTML = '';
+            
+            filteredProducts.forEach(product => {
+                let iconClass, bgColor, textColor;
+                
+                switch(product.category) {
+                    case 'fruits':
+                        iconClass = 'fas fa-apple-alt';
+                        bgColor = 'bg-green-100';
+                        textColor = 'text-green-800';
+                        break;
+                    case 'vegetables':
+                        iconClass = 'fas fa-carrot';
+                        bgColor = 'bg-orange-100';
+                        textColor = 'text-orange-800';
+                        break;
+                    case 'spices':
+                        iconClass = 'fas fa-pepper-hot';
+                        bgColor = 'bg-red-100';
+                        textColor = 'text-red-800';
+                        break;
+                }
+                
+                // Check if product is in cart
+                const cartItem = cart.find(item => item.id === product.id);
+                const quantity = cartItem ? cartItem.quantity : 0;
+                
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-lg shadow-lg overflow-hidden card-hover';
+                productCard.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="${bgColor} p-3 rounded-lg">
+                                <span class="text-2xl">${product.image}</span>
+                            </div>
+                            ${product.popular ? '<span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">Popular</span>' : ''}
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${product.name}</h3>
+                        <p class="text-gray-600 mb-2">Sold by: <span class="font-medium">${product.seller}</span></p>
+                        <p class="text-gray-500 text-sm mb-4">${product.unit}</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-2xl font-bold text-gray-800">Rs. ${product.price}</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                ${quantity > 0 ? `
+                                    <button onclick="decreaseQuantity(${product.id})" class="bg-gray-200 text-gray-800 w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-300">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="font-bold">${quantity}</span>
+                                    <button onclick="increaseQuantity(${product.id})" class="bg-green-600 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-green-700">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                ` : `
+                                    <button onclick="addToCart(${product.id})" class="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 transition">
+                                        <i class="fas fa-cart-plus mr-1"></i> Add
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                productsContainer.appendChild(productCard);
+            });
+        }
+        
+        // Category filter setup
+        function setupCategoryFiltering() {
+            document.querySelectorAll('.category-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.category-btn').forEach(btn => {
+                        btn.classList.remove('active', 'text-white');
+                        btn.classList.add('bg-white');
+                        
+                        if(btn.dataset.category === 'fruits') {
+                            btn.classList.add('text-green-700', 'border-green-600');
+                        } else if(btn.dataset.category === 'vegetables') {
+                            btn.classList.add('text-orange-700', 'border-orange-600');
+                        } else if(btn.dataset.category === 'spices') {
+                            btn.classList.add('text-red-700', 'border-red-600');
+                        }
+                    });
+                    
+                    // Add active class to clicked button
+                    this.classList.remove('bg-white');
+                    this.classList.add('active', 'text-white');
+                    
+                    if(this.dataset.category === 'fruits') {
+                        this.classList.remove('text-green-700', 'border-green-600');
+                        this.classList.add('bg-green-600');
+                    } else if(this.dataset.category === 'vegetables') {
+                        this.classList.remove('text-orange-700', 'border-orange-600');
+                        this.classList.add('bg-orange-500');
+                    } else if(this.dataset.category === 'spices') {
+                        this.classList.remove('text-red-700', 'border-red-600');
+                        this.classList.add('bg-red-600');
+                    } else {
+                        this.classList.add('bg-green-600');
+                    }
+                    
+                    // Filter products
+                    renderProducts(this.dataset.category);
+                });
+            });
+        }
+        
+        // Cart Functions
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    unit: product.unit,
+                    seller: product.seller,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            renderProducts(); // Re-render products to update the quantity buttons
+            showNotification(`${product.name} added to cart!`);
+        }
+        
+        function increaseQuantity(productId) {
+            const cartItem = cart.find(item => item.id === productId);
+            if (cartItem) {
+                cartItem.quantity += 1;
+                updateCart();
+                renderProducts();
+            }
+        }
+        
+        function decreaseQuantity(productId) {
+            const cartItem = cart.find(item => item.id === productId);
+            if (cartItem) {
+                if (cartItem.quantity > 1) {
+                    cartItem.quantity -= 1;
+                } else {
+                    // Remove from cart if quantity is 1
+                    cart = cart.filter(item => item.id !== productId);
+                    showNotification(`Removed from cart`);
+                }
+                updateCart();
+                renderProducts();
+            }
+        }
+        
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+            renderProducts();
+            showNotification(`Item removed from cart`);
+        }
+        
+        function updateCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            updateCartModal();
+        }
+        
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = totalItems;
+            document.getElementById('mobile-cart-count').textContent = totalItems;
+            
+            // Add animation to cart badge
+            if (totalItems > 0) {
+                document.getElementById('cart-count').classList.add('cart-badge');
+                setTimeout(() => {
+                    document.getElementById('cart-count').classList.remove('cart-badge');
+                }, 500);
+            }
+        }
+        
+        function updateCartModal() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            
+            if (cart.length === 0) {
+                emptyCartMessage.style.display = 'block';
+                cartItemsContainer.innerHTML = '';
+                checkoutBtn.disabled = true;
+                updateCartTotals();
+                return;
+            }
+            
+            emptyCartMessage.style.display = 'none';
+            
+            let cartHTML = '';
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                cartHTML += `
+                    <div class="cart-item flex items-center justify-between p-4 border-b">
+                        <div class="flex items-center">
+                            <div class="text-2xl mr-4">${item.image}</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">${item.name}</h4>
+                                <p class="text-gray-600 text-sm">${item.seller} • ${item.unit}</p>
+                                <div class="flex items-center mt-2">
+                                    <button onclick="decreaseQuantity(${item.id})" class="bg-gray-200 text-gray-800 w-6 h-6 rounded-full flex items-center justify-center hover:bg-gray-300 text-xs">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="mx-2 font-bold">${item.quantity}</span>
+                                    <button onclick="increaseQuantity(${item.id})" class="bg-green-600 text-white w-6 h-6 rounded-full flex items-center justify-center hover:bg-green-700 text-xs">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">Rs. ${itemTotal}</div>
+                            <div class="text-gray-600 text-sm">Rs. ${item.price} each</div>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 mt-2 text-sm">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cartItemsContainer.innerHTML = cartHTML;
+            checkoutBtn.disabled = false;
+            updateCartTotals();
+        }
+        
+        function updateCartTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const delivery = 200; // Fixed delivery fee
+            const total = subtotal + delivery;
+            
+            document.getElementById('cart-subtotal').textContent = `Rs. ${subtotal}`;
+            document.getElementById('cart-delivery').textContent = `Rs. ${delivery}`;
+            document.getElementById('cart-total').textContent = `Rs. ${total}`;
+        }
+        
+        // Modal Functions
+        function openCartModal() {
+            updateCartModal();
+            document.getElementById('cartModal').style.display = 'block';
+        }
+        
+        function closeCartModal() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+        
+        function openCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'block';
+            resetCheckoutSteps();
+            updateCheckoutSummary();
+        }
+        
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+        
+        function proceedToCheckout() {
+            closeCartModal();
+            openCheckoutModal();
+        }
+        
+        function proceedToPayment() {
+            // Validate delivery information
+            const name = document.getElementById('delivery-name').value;
+            const address = document.getElementById('delivery-address').value;
+            const phone = document.getElementById('delivery-phone').value;
+            
+            if (!name || !address || !phone) {
+                alert('Please fill in all delivery information');
+                return;
+            }
+            
+            // Update delivery fee based on selection
+            const deliveryOption = document.querySelector('input[name="delivery-option"]:checked').value;
+            const deliveryFee = deliveryOption === 'pickup' ? 0 : 200;
+            
+            // Update cart totals with new delivery fee
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const total = subtotal + deliveryFee;
+            
+            document.getElementById('cart-delivery').textContent = `Rs. ${deliveryFee}`;
+            document.getElementById('cart-total').textContent = `Rs. ${total}`;
+            document.getElementById('checkout-total').textContent = `Rs. ${total}`;
+            
+            // Move to payment step
+            currentStep = 2;
+            updateCheckoutSteps();
+            document.getElementById('delivery-step').style.display = 'none';
+            document.getElementById('payment-step').style.display = 'block';
+        }
+        
+        function processPayment(e) {
+            e.preventDefault();
+            
+            // Validate payment information
+            const cardName = document.getElementById('card-name').value;
+            const cardNumber = document.getElementById('card-number').value.replace(/\s/g, '');
+            const cardExpiry = document.getElementById('card-expiry').value;
+            const cardCvc = document.getElementById('card-cvc').value;
+            
+            if (!cardName || !cardNumber || !cardExpiry || !cardCvc) {
+                alert('Please fill in all payment information');
+                return;
+            }
+            
+            if (cardNumber.length < 16) {
+                alert('Please enter a valid card number');
+                return;
+            }
+            
+            // Simulate payment processing
+            showProcessingSpinner();
+            
+            // In a real application, you would send this data to a payment gateway
+            setTimeout(() => {
+                // Move to confirmation step
+                currentStep = 3;
+                updateCheckoutSteps();
+                document.getElementById('payment-step').style.display = 'none';
+                document.getElementById('confirmation-step').style.display = 'block';
+                
+                // Generate random order ID
+                const orderId = '#ORD-' + Math.floor(100000 + Math.random() * 900000);
+                document.getElementById('order-id').textContent = orderId;
+                
+                // Clear cart
+                cart = [];
+                updateCart();
+                renderProducts();
+                
+                // Hide processing spinner
+                hideProcessingSpinner();
+            }, 2000);
+        }
+        
+        function showProcessingSpinner() {
+            const submitBtn = document.querySelector('#payment-form button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Processing...';
+            submitBtn.disabled = true;
+        }
+        
+        function hideProcessingSpinner() {
+            const submitBtn = document.querySelector('#payment-form button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-lock mr-2"></i> Pay Now';
+            submitBtn.disabled = false;
+        }
+        
+        function updateCheckoutSteps() {
+            const steps = document.querySelectorAll('.checkout-step');
+            const lines = document.querySelectorAll('.checkout-line');
+            
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 < currentStep) {
+                    step.classList.add('completed');
+                } else if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                }
+            });
+            
+            lines.forEach((line, index) => {
+                line.classList.remove('active');
+                if (index + 1 < currentStep) {
+                    line.classList.add('active');
+                }
+            });
+        }
+        
+        function resetCheckoutSteps() {
+            currentStep = 1;
+            updateCheckoutSteps();
+            document.getElementById('delivery-step').style.display = 'block';
+            document.getElementById('payment-step').style.display = 'none';
+            document.getElementById('confirmation-step').style.display = 'none';
+            
+            // Reset forms
+            document.getElementById('payment-form').reset();
+            updateCardPreview();
+        }
+        
+        function updateCheckoutSummary() {
+            const summaryContainer = document.getElementById('checkout-summary');
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const deliveryOption = document.querySelector('input[name="delivery-option"]:checked').value;
+            const deliveryFee = deliveryOption === 'pickup' ? 0 : 200;
+            const total = subtotal + deliveryFee;
+            
+            let summaryHTML = '';
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                summaryHTML += `<div class="flex justify-between mb-1"><span>${item.name} x${item.quantity}</span><span>Rs. ${itemTotal}</span></div>`;
+            });
+            
+            summaryHTML += `<div class="flex justify-between mb-1 pt-1 border-t"><span>Subtotal</span><span>Rs. ${subtotal}</span></div>`;
+            summaryHTML += `<div class="flex justify-between mb-1"><span>Delivery</span><span>Rs. ${deliveryFee}</span></div>`;
+            
+            summaryContainer.innerHTML = summaryHTML;
+            document.getElementById('checkout-total').textContent = `Rs. ${total}`;
+        }
+        
+        // Payment form helpers
+        function formatCardNumber() {
+            let input = document.getElementById('card-number');
+            let value = input.value.replace(/\s/g, '').replace(/\D/g, '');
+            let formatted = '';
+            
+            for (let i = 0; i < value.length && i < 16; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formatted += ' ';
+                }
+                formatted += value[i];
+            }
+            
+            input.value = formatted;
+            updateCardPreview();
+        }
+        
+        function formatExpiryDate() {
+            let input = document.getElementById('card-expiry');
+            let value = input.value.replace(/\D/g, '');
+            
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            
+            input.value = value;
+            updateCardPreview();
+        }
+        
+        function updateCardPreview() {
+            const cardName = document.getElementById('card-name').value || 'YOUR NAME';
+            const cardNumber = document.getElementById('card-number').value || '•••• •••• •••• ••••';
+            const cardExpiry = document.getElementById('card-expiry').value || 'MM/YY';
+            
+            document.getElementById('card-preview-name').textContent = cardName.toUpperCase();
+            document.getElementById('card-preview-number').textContent = cardNumber;
+            document.getElementById('card-preview-expiry').textContent = cardExpiry;
+            
+            // Detect card type
+            const cardNumberClean = cardNumber.replace(/\s/g, '');
+            let cardType = 'fab fa-cc-visa'; // Default
+            
+            if (/^4/.test(cardNumberClean)) {
+                cardType = 'fab fa-cc-visa';
+            } else if (/^5[1-5]/.test(cardNumberClean)) {
+                cardType = 'fab fa-cc-mastercard';
+            } else if (/^3[47]/.test(cardNumberClean)) {
+                cardType = 'fab fa-cc-amex';
+            } else if (/^6(?:011|5)/.test(cardNumberClean)) {
+                cardType = 'fab fa-cc-discover';
+            }
+            
+            document.querySelector('.payment-card .fa-cc-visa').className = cardType;
+        }
+        
+        // Seller modal functionality
+        function openSellerModal(sellerId) {
+            const seller = sellers[sellerId];
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            
+            modalTitle.textContent = seller.title;
+            
+            let productsHtml = '';
+            seller.products.forEach(product => {
+                const fullProduct = products.find(p => p.id === product.id);
+                productsHtml += `
+                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                        <td class="py-3 px-4">${fullProduct ? fullProduct.image : ''} ${product.name}</td>
+                        <td class="py-3 px-4 font-bold">Rs. ${product.price}</td>
+                        <td class="py-3 px-4">${product.unit}</td>
+                        <td class="py-3 px-4">
+                            <button onclick="addToCart(${product.id})" class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-green-700">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            modalBody.innerHTML = `
+                <div class="mb-6">
+                    <p class="text-gray-700 mb-4">${seller.description}</p>
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-phone text-green-600 mr-3"></i>
+                        <span class="text-gray-800 font-medium">${seller.contact.phone}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-envelope text-green-600 mr-3"></i>
+                        <span class="text-gray-800 font-medium">${seller.contact.email}</span>
+                    </div>
+                </div>
+                
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Available Products</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="py-3 px-4 text-left font-bold text-gray-700">Item</th>
+                                <th class="py-3 px-4 text-left font-bold text-gray-700">Price</th>
+                                <th class="py-3 px-4 text-left font-bold text-gray-700">Unit</th>
+                                <th class="py-3 px-4 text-left font-bold text-gray-700">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${productsHtml}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-8 flex justify-center">
+                    <button onclick="document.getElementById('sellerModal').style.display = 'none'" class="bg-gray-200 text-gray-800 px-6 py-3 rounded-lg font-medium hover:bg-gray-300 transition mr-4">
+                        Close
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('sellerModal').style.display = 'block';
+        }
+        
+        // Notification function
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            notification.textContent = message;
+            
+            // Add icon
+            notification.innerHTML = `<i class="fas fa-check-circle mr-2"></i> ${message}`;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Update delivery fee when option changes
+        document.querySelectorAll('input[name="delivery-option"]').forEach(radio => {
+            radio.addEventListener('change', updateCheckoutSummary);
+        });
+    </script>
+</body>
+</html>
